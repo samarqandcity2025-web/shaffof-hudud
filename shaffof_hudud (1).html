@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shaffof Hudud</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700;800&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0B1624; --navy:#0F2035; --azure:#163350;
+  --gold:#C9973A; --gold2:#E0B860; --dim:rgba(201,151,58,0.12);
+  --white:#fff; --muted:rgba(255,255,255,0.45); --border:rgba(255,255,255,0.07);
+  --red:#E05252; --green:#4ADE80; --blue:#60A5FA;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;font-family:'Montserrat',sans-serif;background:var(--ink);color:var(--white);overflow:hidden;}
+ 
+/* ════ SCREENS ════ */
+.screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:var(--ink);z-index:10;overflow-y:auto;padding:24px;}
+.screen.active{display:flex;}
+ 
+/* ════ AUTH CARD ════ */
+.auth-card{width:min(440px,100%);background:var(--navy);border:1px solid var(--border);border-top:3px solid var(--gold);padding:40px 36px;}
+.auth-logo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:32px;}
+.auth-logo svg{filter:drop-shadow(0 0 16px rgba(201,151,58,0.5));}
+.auth-logo .brand{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:800;letter-spacing:2px;text-align:center;}
+.auth-logo .brand span{color:var(--gold);}
+.auth-logo .sub{font-size:9px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);}
+ 
+.auth-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:700;margin-bottom:24px;text-align:center;}
+ 
+.f-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.f-group label{font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--gold);font-weight:700;}
+.f-group input{background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--white);padding:12px 14px;font-size:13px;font-family:'Montserrat',sans-serif;outline:none;transition:border-color .2s;}
+.f-group input:focus{border-color:rgba(201,151,58,0.5);}
+ 
+/* Role select */
+.role-wrap{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:24px;}
+.role-btn{
+  border:1px solid var(--border);background:rgba(255,255,255,0.03);
+  padding:18px 12px;text-align:center;cursor:pointer;transition:all .2s;
+}
+.role-btn:hover{border-color:rgba(201,151,58,0.4);background:var(--dim);}
+.role-btn.selected{border-color:var(--gold);background:var(--dim);}
+.role-btn .r-icon{font-size:28px;margin-bottom:8px;display:block;}
+.role-btn .r-label{font-size:12px;font-weight:600;color:var(--white);}
+.role-btn .r-sub{font-size:10px;color:var(--muted);margin-top:3px;}
+ 
+.btn-full{width:100%;background:var(--gold);color:var(--ink);border:none;padding:14px;font-size:12px;font-weight:700;letter-spacing:3px;text-transform:uppercase;cursor:pointer;transition:all .2s;margin-top:8px;}
+.btn-full:hover{background:var(--gold2);}
+.btn-link{background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;margin-top:14px;text-align:center;width:100%;transition:color .2s;}
+.btn-link:hover{color:var(--white);}
+.btn-link span{color:var(--gold);}
+ 
+.err-msg{font-size:11px;color:var(--red);text-align:center;margin-top:8px;min-height:16px;}
+ 
+/* ════ MAIN APP ════ */
+#appScreen{display:none;flex-direction:column;position:fixed;inset:0;overflow:hidden;}
+#appScreen.active{display:flex;}
+ 
+/* TOPBAR */
+.topbar{
+  height:56px;background:rgba(11,22,36,0.97);border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;z-index:100;
+}
+.ham-btn{
+  width:36px;height:36px;background:none;border:none;cursor:pointer;
+  display:flex;flex-direction:column;justify-content:center;gap:5px;padding:8px;
+}
+.ham-btn span{display:block;height:2px;background:var(--gold);border-radius:2px;transition:all .3s;}
+.ham-btn.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+.ham-btn.open span:nth-child(2){opacity:0;}
+.ham-btn.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+ 
+.topbar-brand{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:800;letter-spacing:1px;}
+.topbar-brand span{color:var(--gold);}
+.topbar-spacer{flex:1;}
+.lang-toggle{display:flex;gap:4px;}
+.lang-btn{background:none;border:1px solid var(--border);color:var(--muted);font-size:10px;font-weight:700;letter-spacing:1px;padding:5px 10px;cursor:pointer;transition:all .2s;}
+.lang-btn.active{background:var(--dim);color:var(--gold);border-color:rgba(201,151,58,0.3);}
+.topbar-user{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:8px;}
+.topbar-avatar{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8B6520);display:flex;align-items:center;justify-content:center;font-weight:700;color:var(--ink);font-size:13px;}
+ 
+/* DRAWER */
+.drawer-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:90;opacity:0;pointer-events:none;transition:opacity .3s;}
+.drawer-overlay.open{opacity:1;pointer-events:all;}
+.drawer{
+  position:fixed;top:56px;left:0;bottom:0;width:260px;
+  background:var(--navy);border-right:1px solid var(--border);
+  z-index:95;transform:translateX(-100%);transition:transform .3s cubic-bezier(.22,1,.36,1);
+  display:flex;flex-direction:column;padding:20px 0;overflow-y:auto;
+}
+.drawer.open{transform:translateX(0);}
+.drawer-role{
+  display:flex;align-items:center;gap:10px;padding:0 16px 16px;
+  border-bottom:1px solid var(--border);margin-bottom:12px;
+}
+.drawer-role .d-icon{font-size:22px;}
+.drawer-role .d-name{font-size:13px;font-weight:600;}
+.drawer-role .d-role{font-size:10px;color:var(--muted);}
+ 
+.d-section{padding:0 8px;margin-bottom:8px;}
+.d-label{font-size:8px;letter-spacing:3px;text-transform:uppercase;color:rgba(255,255,255,0.2);padding:0 10px;margin-bottom:6px;font-weight:700;}
+.d-item{
+  display:flex;align-items:center;gap:12px;padding:11px 12px;
+  cursor:pointer;font-size:13px;font-weight:500;color:var(--muted);
+  border-radius:4px;transition:all .18s;border:1px solid transparent;margin-bottom:2px;
+}
+.d-item:hover{background:rgba(255,255,255,0.04);color:var(--white);}
+.d-item.active{background:var(--dim);color:var(--gold);border-color:rgba(201,151,58,0.2);}
+.d-item .d-ico{font-size:16px;width:22px;text-align:center;}
+.d-item .d-badge{margin-left:auto;background:var(--gold);color:var(--ink);font-size:9px;font-weight:700;padding:1px 7px;border-radius:20px;}
+ 
+.drawer-bottom{margin-top:auto;padding:16px;border-top:1px solid var(--border);}
+.logout-btn{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;cursor:pointer;padding:8px 12px;transition:color .2s;}
+.logout-btn:hover{color:var(--red);}
+ 
+/* CONTENT AREA */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;}
+.panel{display:none;padding:28px 24px;}
+.panel.active{display:block;}
+ 
+/* PAGE HDR */
+.page-hdr{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:24px;gap:12px;flex-wrap:wrap;}
+.page-hdr h1{font-family:'Cormorant Garamond',serif;font-size:clamp(22px,4vw,32px);font-weight:800;line-height:1.1;}
+.page-hdr h1 em{color:var(--gold);font-style:normal;}
+.page-hdr p{font-size:11px;color:var(--muted);margin-top:4px;}
+.btn-primary{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:var(--ink);border:none;font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;padding:10px 20px;cursor:pointer;transition:all .2s;}
+.btn-primary:hover{background:var(--gold2);}
+ 
+/* STATS */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px;}
+.stat-card{background:var(--navy);border:1px solid var(--border);border-top:2px solid var(--gold);padding:16px 18px;}
+.stat-card .sv{font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:800;color:var(--gold);line-height:1;}
+.stat-card .sl{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-top:4px;font-weight:600;}
+ 
+/* MAP */
+.map-card{background:var(--navy);border:1px solid var(--border);padding:20px;margin-bottom:20px;}
+.map-card-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:8px;}
+.map-card-hdr h3{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;}
+.map-legend{display:flex;gap:16px;flex-wrap:wrap;}
+.leg{display:flex;align-items:center;gap:5px;font-size:10px;color:var(--muted);}
+.leg-dot{width:9px;height:9px;border-radius:50%;}
+#gmap{width:100%;height:420px;border:2px solid rgba(201,151,58,0.3);border-radius:2px;}
+ 
+/* STAFF TABLE */
+.table-wrap{background:var(--navy);border:1px solid var(--border);overflow:hidden;}
+.table-hdr{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--border);}
+.table-hdr h3{font-family:'Cormorant Garamond',serif;font-size:18px;font-weight:700;}
+table{width:100%;border-collapse:collapse;}
+th{padding:10px 16px;text-align:left;font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);background:rgba(255,255,255,0.02);font-weight:700;border-bottom:1px solid var(--border);}
+td{padding:12px 16px;font-size:12px;border-bottom:1px solid var(--border);color:rgba(255,255,255,0.8);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;}
+.badge-active{background:rgba(74,222,128,0.15);color:var(--green);}
+.badge-leave{background:rgba(201,151,58,0.15);color:var(--gold);}
+ 
+/* ANNOUNCEMENTS */
+.ann-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px;}
+.ann-card{background:var(--navy);border:1px solid var(--border);border-left:3px solid var(--gold);padding:20px;cursor:pointer;transition:all .2s;}
+.ann-card:hover{transform:translateY(-2px);box-shadow:0 8px 32px rgba(0,0,0,0.2);}
+.ann-card .a-tag{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:8px;}
+.ann-card .a-title{font-size:14px;font-weight:600;margin-bottom:6px;line-height:1.4;}
+.ann-card .a-meta{font-size:11px;color:var(--muted);}
+.ann-form{background:var(--navy);border:1px solid var(--border);padding:28px;margin-top:20px;}
+.ann-form h3{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:700;margin-bottom:20px;}
+.f-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px;}
+.f-row.full{grid-template-columns:1fr;}
+.f-grp{display:flex;flex-direction:column;gap:5px;}
+.f-grp label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;}
+.f-grp input,.f-grp select,.f-grp textarea{background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--white);padding:10px 13px;font-size:13px;font-family:'Montserrat',sans-serif;outline:none;transition:border-color .2s;}
+.f-grp input:focus,.f-grp select:focus,.f-grp textarea:focus{border-color:rgba(201,151,58,0.5);}
+.f-grp select option{background:var(--navy);}
+.f-grp textarea{min-height:90px;resize:vertical;}
+ 
+/* ACCOUNT */
+.acc-card{background:var(--navy);border:1px solid var(--border);border-top:3px solid var(--gold);padding:32px;max-width:560px;}
+.acc-avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#8B6520);display:flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:32px;font-weight:800;color:var(--ink);margin-bottom:20px;}
+.acc-name{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:800;margin-bottom:4px;}
+.acc-role{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+.acc-info-row{display:flex;gap:6px;align-items:center;margin-bottom:10px;font-size:13px;color:rgba(255,255,255,0.7);}
+.acc-info-row .ai-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);width:80px;flex-shrink:0;}
+ 
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--gold);color:var(--ink);padding:11px 18px;font-size:12px;font-weight:700;opacity:0;transform:translateY(10px);transition:all .3s;pointer-events:none;z-index:999;}
+.toast.show{opacity:1;transform:none;}
+ 
+@media(max-width:700px){
+  .stats-row{grid-template-columns:1fr 1fr;}
+  .f-row{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+ 
+<!-- ══════════ SCREEN 1: WELCOME ══════════ -->
+<div class="screen active" id="s-email">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="brand">SHAFFOF <span>HUDUD</span></div>
+      <div class="sub" data-t="tagline">Fuqarolik Nazorat Tashkiloti</div>
+    </div>
+    <div class="auth-title" data-t="welcome">Xush kelibsiz</div>
+    <button class="btn-full" onclick="showScreen('s-role')" style="margin-top:8px;">Ro'yxatdan o'tish</button>
+    <div style="text-align:center;margin-top:18px;">
+      <button class="btn-link" onclick="goToLogin()" style="font-size:11px;color:var(--muted);">Akkauntim bor? <span style="color:var(--gold);font-weight:600;">Kirish</span></button>
+    </div>
+  </div>
+</div>
+ 
+<!-- ══════════ SCREEN 2: ROLE ══════════ -->
+<div class="screen" id="s-role">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="brand">SHAFFOF <span>HUDUD</span></div>
+    </div>
+    <div class="auth-title" data-t="who_are_you">Siz kim sifatida ro'yxatdan o'tyapsiz?</div>
+    <div class="role-wrap">
+      <div class="role-btn" id="role-staff" onclick="selectRole('staff')">
+        <span class="r-icon">🏛️</span>
+        <div class="r-label" data-t="role_staff">Davlat xodimi</div>
+        <div class="r-sub" data-t="role_staff_sub">Xodimlar, rahbarlar</div>
+      </div>
+      <div class="role-btn" id="role-citizen" onclick="selectRole('citizen')">
+        <span class="r-icon">👤</span>
+        <div class="r-label" data-t="role_citizen">Aholi (Fuqaro)</div>
+        <div class="r-sub" data-t="role_citizen_sub">Oddiy fuqarolar</div>
+      </div>
+    </div>
+    <div class="err-msg" id="roleErr"></div>
+    <button class="btn-full" onclick="goToRegister()" data-t="next_btn">Davom etish →</button>
+    <button class="btn-link" onclick="showScreen('s-email')">← <span data-t="back">Orqaga</span></button>
+  </div>
+</div>
+ 
+<!-- ══════════ SCREEN 3: REGISTER ══════════ -->
+<div class="screen" id="s-register">
+  <div class="auth-card">
+    <div class="auth-title" data-t="reg_title">Ma'lumotlaringizni kiriting</div>
+    <div class="f-group">
+      <label data-t="fullname_label">Ism Familiya</label>
+      <input type="text" id="regName" placeholder="Alisher Karimov">
+    </div>
+    <div class="f-group">
+      <label data-t="phone_label">Telefon raqam</label>
+      <div style="display:flex;gap:0;">
+        <span style="background:rgba(201,151,58,0.15);border:1px solid var(--border);border-right:none;color:var(--gold);padding:12px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;white-space:nowrap;">+998</span>
+        <input type="text" id="regPhone" placeholder="90 123 45 67" style="flex:1;border-left:none !important;" oninput="this.value=this.value.replace(/[^0-9]/g,'').slice(0,9)">
+      </div>
+    </div>
+    <div class="f-group">
+      <label>Gmail manzil</label>
+      <input type="email" id="regEmail" placeholder="sizning@gmail.com">
+    </div>
+    <div class="f-group">
+      <label data-t="pass_label">Parol</label>
+      <input type="password" id="regPass" placeholder="••••••••">
+    </div>
+    <div class="err-msg" id="regErr"></div>
+    <button class="btn-full" onclick="doRegister()" data-t="register_btn">Ro'yxatdan o'tish</button>
+    <button class="btn-link" onclick="showScreen('s-role')">← <span data-t="back">Orqaga</span></button>
+  </div>
+</div>
+ 
+<!-- ══════════ SCREEN 4: LOGIN ══════════ -->
+<div class="screen" id="s-login">
+  <div class="auth-card">
+    <div class="auth-logo">
+      <div class="brand">SHAFFOF <span>HUDUD</span></div>
+    </div>
+    <div class="auth-title" data-t="login_title">Tizimga kirish</div>
+    <div class="f-group">
+      <label data-t="email_label">Email</label>
+      <input type="email" id="loginEmail" placeholder="sizning@email.com">
+    </div>
+    <div class="f-group">
+      <label data-t="pass_label">Parol</label>
+      <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+    </div>
+    <div class="err-msg" id="loginErr"></div>
+    <button class="btn-full" onclick="doLogin()" data-t="login_btn">Kirish</button>
+    <button class="btn-link" onclick="showScreen('s-email')">← <span data-t="back">Orqaga</span></button>
+  </div>
+</div>
+ 
+<!-- ══════════ MAIN APP ══════════ -->
+<div id="appScreen">
+ 
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <button class="ham-btn" id="hamBtn" onclick="toggleDrawer()">
+      <span></span><span></span><span></span>
+    </button>
+    <div class="topbar-brand">SHAFFOF <span>HUDUD</span></div>
+    <div class="topbar-spacer"></div>
+    <div class="lang-toggle">
+      <button class="lang-btn active" onclick="setLang('uz')" id="btn-uz">UZ</button>
+      <button class="lang-btn" onclick="setLang('ru')" id="btn-ru">RU</button>
+    </div>
+    <div class="topbar-user">
+      <div class="topbar-avatar" id="topAvatar">A</div>
+    </div>
+  </div>
+ 
+  <!-- DRAWER OVERLAY -->
+  <div class="drawer-overlay" id="drawerOverlay" onclick="closeDrawer()"></div>
+ 
+  <!-- DRAWER -->
+  <div class="drawer" id="drawer">
+    <div class="drawer-role">
+      <div class="d-icon" id="drawerIcon">👤</div>
+      <div>
+        <div class="d-name" id="drawerName">Foydalanuvchi</div>
+        <div class="d-role" id="drawerRole" data-t="citizen_role">Fuqaro</div>
+      </div>
+    </div>
+ 
+    <div class="d-section">
+      <div class="d-label" data-t="menu_main">Asosiy</div>
+      <div class="d-item active" onclick="openPanel('dashboard')" id="nav-dashboard">
+        <span class="d-ico">🗺️</span>
+        <span data-t="nav_dashboard">Dashboard</span>
+      </div>
+      <div class="d-item" onclick="openPanel('staff')" id="nav-staff">
+        <span class="d-ico">👥</span>
+        <span data-t="nav_staff">Xodimlar</span>
+        <span class="d-badge">24</span>
+      </div>
+      <div class="d-item" onclick="openPanel('announce')" id="nav-announce">
+        <span class="d-ico">📢</span>
+        <span data-t="nav_announce">E'lon berish</span>
+        <span class="d-badge">3</span>
+      </div>
+      <div class="d-item" onclick="openPanel('account')" id="nav-account">
+        <span class="d-ico">👤</span>
+        <span data-t="nav_account">Akkaunt</span>
+      </div>
+    </div>
+ 
+    <div class="drawer-bottom">
+      <div class="logout-btn" onclick="doLogout()">
+        <span>🚪</span>
+        <span data-t="logout">Chiqish</span>
+      </div>
+    </div>
+  </div>
+ 
+  <!-- CONTENT -->
+  <div class="content">
+ 
+    <!-- DASHBOARD -->
+    <div class="panel active" id="panel-dashboard">
+      <div class="page-hdr">
+        <div>
+          <h1 data-t="dash_title">Bosh <em>Dashboard</em></h1>
+          <p data-t="dash_sub">O'zbekiston bo'yicha murojaatlar xaritasi</p>
+        </div>
+      </div>
+      <div class="stats-row">
+        <div class="stat-card"><div class="sv">247</div><div class="sl" data-t="stat1">Jami murojaat</div></div>
+        <div class="stat-card"><div class="sv">183</div><div class="sl" data-t="stat2">Hal etildi</div></div>
+        <div class="stat-card"><div class="sv">41</div><div class="sl" data-t="stat3">Jarayonda</div></div>
+        <div class="stat-card"><div class="sv">14</div><div class="sl" data-t="stat4">Yangi</div></div>
+      </div>
+      <div class="map-card">
+        <div class="map-card-hdr">
+          <h3 data-t="map_title">🌍 Dunyo xaritasi — O'zbekiston</h3>
+          <div class="map-legend">
+            <div class="leg"><div class="leg-dot" style="background:rgba(255,255,255,0.2);"></div><span data-t="leg_world">Boshqa davlatlar</span></div>
+            <div class="leg"><div class="leg-dot" style="background:var(--gold);box-shadow:0 0 6px var(--gold);"></div><span data-t="leg_uz">O'zbekiston</span></div>
+          </div>
+        </div>
+        <iframe
+          id="gmap"
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d11682399.0!2d63.0!3d41.3!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x38ae8b0cc379e9c3%3A0xa5b0fa7385a94d09!2zT8q6zrLQtdC60LjRgdGC0L7QvQ!5e0!3m2!1suz!2suz!4v1700000000000!5m2!1suz!2suz"
+          style="width:100%;height:420px;border:2px solid rgba(201,151,58,0.3);border-radius:2px;"
+          allowfullscreen=""
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade">
+        </iframe>
+      </div>
+    </div>
+ 
+    <!-- STAFF -->
+    <div class="panel" id="panel-staff">
+      <div class="page-hdr">
+        <div>
+          <h1 data-t="staff_title"><em>Xodimlar</em></h1>
+          <p data-t="staff_sub">Tashkilot xodimlari ro'yxati</p>
+        </div>
+        <button class="btn-primary" data-t="add_staff">+ Xodim qo'shish</button>
+      </div>
+      <div class="table-wrap">
+        <div class="table-hdr">
+          <h3 data-t="all_staff">Barcha xodimlar</h3>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th data-t="th_name">Ism Familiya</th>
+              <th data-t="th_pos">Lavozim</th>
+              <th data-t="th_region">Viloyat</th>
+              <th data-t="th_phone">Telefon</th>
+              <th data-t="th_status">Holat</th>
+            </tr>
+          </thead>
+          <tbody id="staffBody"></tbody>
+        </table>
+      </div>
+    </div>
+ 
+    <!-- ANNOUNCE -->
+    <div class="panel" id="panel-announce">
+      <div class="page-hdr">
+        <div>
+          <h1 data-t="ann_title"><em>E'lonlar</em></h1>
+          <p data-t="ann_sub">Rasmiy e'lonlar va yangiliklar</p>
+        </div>
+      </div>
+      <div class="ann-grid" id="annGrid"></div>
+      <div class="ann-form">
+        <h3 data-t="new_ann">Yangi e'lon berish</h3>
+        <div class="f-row">
+          <div class="f-grp">
+            <label data-t="ann_category">Kategoriya</label>
+            <select id="annCat">
+              <option data-t="cat_general">Umumiy</option>
+              <option data-t="cat_urgent">Shoshilinch</option>
+              <option data-t="cat_info">Ma'lumot</option>
+            </select>
+          </div>
+          <div class="f-grp">
+            <label data-t="ann_region_label">Hudud</label>
+            <select id="annRegion">
+              <option data-t="all_regions">Barcha viloyatlar</option>
+              <option>Toshkent shahar</option><option>Samarqand</option>
+              <option>Buxoro</option><option>Farg'ona</option>
+            </select>
+          </div>
+        </div>
+        <div class="f-row full">
+          <div class="f-grp">
+            <label data-t="ann_title_label">Sarlavha</label>
+            <input type="text" id="annTitle" placeholder="E'lon sarlavhasi...">
+          </div>
+        </div>
+        <div class="f-row full">
+          <div class="f-grp">
+            <label data-t="ann_body_label">Matn</label>
+            <textarea id="annBody" placeholder="E'lon matni..."></textarea>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:4px;">
+          <button class="btn-primary" onclick="postAnnouncement()" data-t="publish_btn">📢 E'lon qilish</button>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ACCOUNT -->
+    <div class="panel" id="panel-account">
+      <div class="page-hdr">
+        <div>
+          <h1 data-t="acc_title">Mening <em>Akkauntim</em></h1>
+          <p data-t="acc_sub">Shaxsiy ma'lumotlar</p>
+        </div>
+      </div>
+      <div class="acc-card">
+        <div class="acc-avatar" id="accAvatar">A</div>
+        <div class="acc-name" id="accName">—</div>
+        <div class="acc-role" id="accRoleLabel">—</div>
+        <div class="acc-info-row"><div class="ai-label" data-t="acc_email">Email</div><div id="accEmail">—</div></div>
+        <div class="acc-info-row"><div class="ai-label" data-t="acc_phone">Telefon</div><div id="accPhone">—</div></div>
+        <div class="acc-info-row"><div class="ai-label" data-t="acc_region">Viloyat</div><div id="accRegion">—</div></div>
+        <div class="acc-info-row"><div class="ai-label" data-t="acc_role">Rol</div><div id="accRoleVal">—</div></div>
+        <div style="margin-top:20px;">
+          <button class="btn-primary" onclick="doLogout()" data-t="logout">🚪 Chiqish</button>
+        </div>
+      </div>
+    </div>
+ 
+  </div><!-- /content -->
+</div><!-- /appScreen -->
+ 
+<div class="toast" id="toast"></div>
+ 
+<script>
+/* ════════════════════════════════
+   TRANSLATIONS
+════════════════════════════════ */
+const T = {
+  uz:{
+    tagline:"Fuqarolik Nazorat Tashkiloti",
+    welcome:"Xush kelibsiz",
+    email_label:"Email manzil",
+    next_btn:"Davom etish →",
+    have_acc:"Akkauntim bor?",
+    login_link:"Kirish",
+    who_are_you:"Siz kim sifatida ro'yxatdan o'tyapsiz?",
+    role_staff:"Davlat xodimi",
+    role_staff_sub:"Xodimlar, rahbarlar",
+    role_citizen:"Aholi (Fuqaro)",
+    role_citizen_sub:"Oddiy fuqarolar",
+    reg_title:"Ma'lumotlaringizni kiriting",
+    fullname_label:"Ism Familiya",
+    phone_label:"Telefon",
+    region_label:"Viloyat",
+    pass_label:"Parol",
+    register_btn:"Ro'yxatdan o'tish",
+    login_title:"Tizimga kirish",
+    login_btn:"Kirish",
+    back:"Orqaga",
+    select:"— Tanlang —",
+    menu_main:"Asosiy",
+    nav_dashboard:"Dashboard",
+    nav_staff:"Xodimlar",
+    nav_announce:"E'lon berish",
+    nav_account:"Akkaunt",
+    citizen_role:"Fuqaro",
+    staff_role:"Davlat xodimi",
+    logout:"Chiqish",
+    dash_title:"Bosh Dashboard",
+    dash_sub:"O'zbekiston bo'yicha murojaatlar xaritasi",
+    stat1:"Jami murojaat",stat2:"Hal etildi",stat3:"Jarayonda",stat4:"Yangi",
+    map_title:"🌍 Dunyo xaritasi — O'zbekiston",
+    leg_world:"Boshqa davlatlar",leg_uz:"O'zbekiston",
+    staff_title:"Xodimlar",staff_sub:"Tashkilot xodimlari ro'yxati",
+    add_staff:"+ Xodim qo'shish",all_staff:"Barcha xodimlar",
+    th_name:"Ism Familiya",th_pos:"Lavozim",th_region:"Viloyat",th_phone:"Telefon",th_status:"Holat",
+    ann_title:"E'lonlar",ann_sub:"Rasmiy e'lonlar va yangiliklar",new_ann:"Yangi e'lon berish",
+    ann_category:"Kategoriya",ann_region_label:"Hudud",ann_title_label:"Sarlavha",ann_body_label:"Matn",
+    publish_btn:"📢 E'lon qilish",
+    cat_general:"Umumiy",cat_urgent:"Shoshilinch",cat_info:"Ma'lumot",
+    all_regions:"Barcha viloyatlar",
+    acc_title:"Mening Akkauntim",acc_sub:"Shaxsiy ma'lumotlar",
+    acc_email:"Email",acc_phone:"Telefon",acc_region:"Viloyat",acc_role:"Rol",
+    toast_reg:"✅ Ro'yxatdan o'tildi! Xush kelibsiz!",
+    toast_login:"✅ Tizimga kirdingiz!",
+    toast_ann:"📢 E'lon joylashtirildi!",
+    toast_logout:"👋 Chiqildi",
+    err_email:"Iltimos, email kiriting",
+    err_role:"Rolni tanlang",
+    err_fill:"Barcha maydonlarni to'ldiring",
+    err_login:"Email yoki parol noto'g'ri",
+    badge_active:"Faol",badge_leave:"Ta'tilda",
+  },
+  ru:{
+    tagline:"Организация гражданского контроля",
+    welcome:"Добро пожаловать",
+    email_label:"Адрес электронной почты",
+    next_btn:"Продолжить →",
+    have_acc:"Уже есть аккаунт?",
+    login_link:"Войти",
+    who_are_you:"Кем вы регистрируетесь?",
+    role_staff:"Госслужащий",
+    role_staff_sub:"Сотрудники, руководители",
+    role_citizen:"Гражданин",
+    role_citizen_sub:"Обычные граждане",
+    reg_title:"Введите свои данные",
+    fullname_label:"Имя Фамилия",
+    phone_label:"Телефон",
+    region_label:"Регион",
+    pass_label:"Пароль",
+    register_btn:"Зарегистрироваться",
+    login_title:"Вход в систему",
+    login_btn:"Войти",
+    back:"Назад",
+    select:"— Выберите —",
+    menu_main:"Главное",
+    nav_dashboard:"Панель",
+    nav_staff:"Сотрудники",
+    nav_announce:"Объявления",
+    nav_account:"Аккаунт",
+    citizen_role:"Гражданин",
+    staff_role:"Госслужащий",
+    logout:"Выйти",
+    dash_title:"Главная панель",
+    dash_sub:"Карта обращений по Узбекистану",
+    stat1:"Всего обращений",stat2:"Решено",stat3:"В процессе",stat4:"Новые",
+    map_title:"🌍 Карта мира — Узбекистан",
+    leg_world:"Другие страны",leg_uz:"Узбекистан",
+    staff_title:"Сотрудники",staff_sub:"Список сотрудников организации",
+    add_staff:"+ Добавить сотрудника",all_staff:"Все сотрудники",
+    th_name:"Имя Фамилия",th_pos:"Должность",th_region:"Регион",th_phone:"Телефон",th_status:"Статус",
+    ann_title:"Объявления",ann_sub:"Официальные объявления и новости",new_ann:"Добавить объявление",
+    ann_category:"Категория",ann_region_label:"Регион",ann_title_label:"Заголовок",ann_body_label:"Текст",
+    publish_btn:"📢 Опубликовать",
+    cat_general:"Общее",cat_urgent:"Срочно",cat_info:"Информация",
+    all_regions:"Все регионы",
+    acc_title:"Мой аккаунт",acc_sub:"Личные данные",
+    acc_email:"Email",acc_phone:"Телефон",acc_region:"Регион",acc_role:"Роль",
+    toast_reg:"✅ Регистрация успешна! Добро пожаловать!",
+    toast_login:"✅ Вы вошли в систему!",
+    toast_ann:"📢 Объявление опубликовано!",
+    toast_logout:"👋 Выход выполнен",
+    err_email:"Пожалуйста, введите email",
+    err_role:"Выберите роль",
+    err_fill:"Заполните все поля",
+    err_login:"Неверный email или пароль",
+    badge_active:"Активен",badge_leave:"В отпуске",
+  }
+};
+ 
+let lang = 'uz';
+let currentUser = null;
+let selectedRole = null;
+let currentEmail = '';
+ 
+/* ── USER STORAGE ── */
+function getUsers(){
+  try { return JSON.parse(localStorage.getItem('sh_users') || '{}'); } catch(e){ return {}; }
+}
+function saveUsers(users){ localStorage.setItem('sh_users', JSON.stringify(users)); }
+ 
+/* ── LANG ── */
+function setLang(l){
+  lang = l;
+  document.getElementById('btn-uz').classList.toggle('active', l==='uz');
+  document.getElementById('btn-ru').classList.toggle('active', l==='ru');
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    const key = el.getAttribute('data-t');
+    if(T[l][key]) el.textContent = T[l][key];
+  });
+  // Update badge texts if logged in
+  if(currentUser){
+    const isStaff = currentUser.role==='staff';
+    document.getElementById('drawerRole').textContent = T[l][isStaff?'staff_role':'citizen_role'];
+    document.getElementById('accRoleLabel').textContent = T[l][isStaff?'staff_role':'citizen_role'];
+    document.getElementById('accRoleVal').textContent = T[l][isStaff?'staff_role':'citizen_role'];
+  }
+}
+ 
+/* ── SCREENS ── */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('appScreen').classList.remove('active');
+}
+function showApp(){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('appScreen').classList.add('active');
+}
+ 
+/* ── AUTH FLOW ── */
+function goToRole(){
+  showScreen('s-role');
+}
+ 
+function selectRole(r){
+  selectedRole = r;
+  document.getElementById('role-staff').classList.toggle('selected', r==='staff');
+  document.getElementById('role-citizen').classList.toggle('selected', r==='citizen');
+}
+ 
+function goToRegister(){
+  if(!selectedRole){
+    document.getElementById('roleErr').textContent = T[lang].err_role; return;
+  }
+  document.getElementById('roleErr').textContent = '';
+  showScreen('s-register');
+}
+ 
+function doRegister(){
+  const name = document.getElementById('regName').value.trim();
+  const phoneNum = document.getElementById('regPhone').value.trim();
+  const email = document.getElementById('regEmail').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const phone = '+998' + phoneNum;
+  if(!name || !phoneNum || !email || !pass){
+    document.getElementById('regErr').textContent = T[lang].err_fill; return;
+  }
+  if(phoneNum.length < 9){
+    document.getElementById('regErr').textContent = "Telefon raqam to'liq emas!"; return;
+  }
+  if(!email.includes('@')){
+    document.getElementById('regErr').textContent = "Email manzil noto'g'ri!"; return;
+  }
+  const users = getUsers();
+  if(users[email]){
+    document.getElementById('regErr').textContent = "Bu email allaqachon ro'yxatdan o'tgan!"; return;
+  }
+  const userData = {name, phone, email, role: selectedRole, region: '', pass};
+  users[email] = userData;
+  saveUsers(users);
+  currentUser = userData;
+  loginSuccess();
+}
+ 
+function goToLogin(){ showScreen('s-login'); }
+ 
+function doLogin(){
+  const email = document.getElementById('loginEmail').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  if(!email || !pass){
+    document.getElementById('loginErr').textContent = T[lang].err_fill; return;
+  }
+  const users = getUsers();
+  const userData = users[email];
+  if(!userData){
+    document.getElementById('loginErr').textContent = "Bu email ro'yxatdan o'tmagan!"; return;
+  }
+  if(userData.pass !== pass){
+    document.getElementById('loginErr').textContent = T[lang].err_login; return;
+  }
+  currentUser = userData;
+  loginSuccess(true);
+}
+ 
+function loginSuccess(isLogin=false){
+  const u = currentUser;
+  const initial = u.name.charAt(0).toUpperCase();
+  document.getElementById('topAvatar').textContent = initial;
+  document.getElementById('drawerIcon').textContent = u.role==='staff' ? '🏛️' : '👤';
+  document.getElementById('drawerName').textContent = u.name;
+  document.getElementById('drawerRole').textContent = T[lang][u.role==='staff'?'staff_role':'citizen_role'];
+  document.getElementById('accAvatar').textContent = initial;
+  document.getElementById('accName').textContent = u.name;
+  document.getElementById('accRoleLabel').textContent = T[lang][u.role==='staff'?'staff_role':'citizen_role'];
+  document.getElementById('accEmail').textContent = u.email;
+  document.getElementById('accPhone').textContent = u.phone;
+  document.getElementById('accRegion').textContent = u.region;
+  document.getElementById('accRoleVal').textContent = T[lang][u.role==='staff'?'staff_role':'citizen_role'];
+  showApp();
+  renderStaff();
+  renderAnn();
+  showToast(T[lang][isLogin?'toast_login':'toast_reg']);
+}
+ 
+function doLogout(){
+  currentUser = null; selectedRole = null; currentEmail = '';
+  document.getElementById('loginEmail').value='';
+  document.getElementById('loginPass').value='';
+  closeDrawer();
+  showScreen('s-email');
+  showToast(T[lang].toast_logout);
+}
+ 
+/* ── DRAWER ── */
+function toggleDrawer(){
+  const d=document.getElementById('drawer');
+  const o=document.getElementById('drawerOverlay');
+  const h=document.getElementById('hamBtn');
+  const open=d.classList.toggle('open');
+  o.classList.toggle('open',open);
+  h.classList.toggle('open',open);
+}
+function closeDrawer(){
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('drawerOverlay').classList.remove('open');
+  document.getElementById('hamBtn').classList.remove('open');
+}
+ 
+/* ── PANELS ── */
+function openPanel(id){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.d-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('panel-'+id).classList.add('active');
+  const nav=document.getElementById('nav-'+id);
+  if(nav) nav.classList.add('active');
+  closeDrawer();
+}
+ 
+ 
+/* ── STAFF DATA ── */
+const staffData=[
+  {name:"Bobur Yusupov",pos:"Rahbar",region:"Toshkent",phone:"+998901234567",status:"active"},
+  {name:"Malika Rahimova",pos:"Yurist",region:"Samarqand",phone:"+998901234568",status:"active"},
+  {name:"Jasur Toshmatov",pos:"Mutaxassis",region:"Buxoro",phone:"+998901234569",status:"leave"},
+  {name:"Dilnoza Karimova",pos:"Operator",region:"Farg'ona",phone:"+998901234570",status:"active"},
+  {name:"Nodir Xasanov",pos:"Tahlilchi",region:"Namangan",phone:"+998901234571",status:"active"},
+  {name:"Shahnoza Umarova",pos:"Koordinator",region:"Andijon",phone:"+998901234572",status:"leave"},
+];
+function renderStaff(){
+  const tb=document.getElementById('staffBody');
+  tb.innerHTML='';
+  staffData.forEach(s=>{
+    const tr=document.createElement('tr');
+    const isActive=s.status==='active';
+    tr.innerHTML=`
+      <td><strong>${s.name}</strong></td>
+      <td>${s.pos}</td>
+      <td>📍 ${s.region}</td>
+      <td>${s.phone}</td>
+      <td><span class="badge ${isActive?'badge-active':'badge-leave'}">${T[lang][isActive?'badge_active':'badge_leave']}</span></td>`;
+    tb.appendChild(tr);
+  });
+}
+ 
+/* ── ANNOUNCEMENTS ── */
+let announcements=[
+  {cat:"Umumiy",region:"Barcha",title:"2024-yil ish rejasi tasdiqlandi",body:"Tashkilotning 2024-yil ish rejasi tasdiqlandi va barcha xodimlarga yuborildi.",date:"2024-01-15"},
+  {cat:"Shoshilinch",region:"Toshkent",title:"Favqulodda yig'ilish",body:"Ertaga soat 10:00 da barcha bo'lim boshliqlari ishtirokida yig'ilish bo'lib o'tadi.",date:"2024-01-14"},
+  {cat:"Ma'lumot",region:"Barcha",title:"Yangi murojaat tizimi ishga tushdi",body:"Fuqarolardan murojaatlarni qabul qiluvchi yangi elektron tizim ishga tushirildi.",date:"2024-01-10"},
+];
+function renderAnn(){
+  const grid=document.getElementById('annGrid');
+  grid.innerHTML='';
+  announcements.forEach(a=>{
+    const div=document.createElement('div');
+    div.className='ann-card';
+    div.innerHTML=`<div class="a-tag">${a.cat} · ${a.region}</div>
+      <div class="a-title">${a.title}</div>
+      <div class="a-meta">📅 ${a.date}</div>`;
+    grid.appendChild(div);
+  });
+}
+function postAnnouncement(){
+  const title=document.getElementById('annTitle').value.trim();
+  const body=document.getElementById('annBody').value.trim();
+  const cat=document.getElementById('annCat').value;
+  const region=document.getElementById('annRegion').value;
+  if(!title||!body){showToast('⚠️ '+T[lang].err_fill);return;}
+  const today=new Date().toISOString().slice(0,10);
+  announcements.unshift({cat,region,title,body,date:today});
+  renderAnn();
+  document.getElementById('annTitle').value='';
+  document.getElementById('annBody').value='';
+  showToast(T[lang].toast_ann);
+}
+ 
+/* ── TOAST ── */
+let toastT;
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
+ 
